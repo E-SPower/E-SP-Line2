@@ -2,6 +2,24 @@
 
 平台化接入器管理系统 - Platform Adapter Management System
 
+## 推荐搭配LangBot使用
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## 快速开始
 
 ### 环境要求
