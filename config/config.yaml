@@ -43,3 +43,8 @@ adapter:
   python_bin: "python3"          # Python 可执行文件路径（建议指向 venv 中的 python）
   adapters_dir: "adapters"       # 接入器根目录（含 adapters/<platform>/main.py）
   auto_restart: true             # Python 进程异常退出后是否自动重启
+
+# Module registry settings (YAML module standard + SDK)
+module:
+  # Root directory scanned for <id>/module.yaml (see docs/developer-guide/module-standard.md)
+  modules_dir: "example"

@@ -268,6 +268,15 @@ func (s *Server) setupRoutes() {
 			docs.GET("/:key", handler.GetDoc())
 		}
 
+		// Module catalog (YAML module standard + SDK registry)
+		modules := v1.Group("/modules")
+		modules.Use(middleware.AuthRequired())
+		{
+			modules.GET("", handler.ListModules(s.services.Modules))
+			modules.GET("/health", handler.GetModuleHealth(s.services.Modules))
+			modules.GET("/:id", handler.GetModule(s.services.Modules))
+		}
+
 		// Form options (from YAML registry)
 		options := v1.Group("/options")
 		options.Use(middleware.AuthRequired())

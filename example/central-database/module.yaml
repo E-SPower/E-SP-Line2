@@ -1,0 +1,54 @@
+# 中心数据库模块（central-database）
+#
+# 这是模块结构标准的参考实现：模块的身份、类型、作用域、依赖与配置
+# 全部在 module.yaml 中声明，Go 实现只负责生命周期与能力。
+# 字段规则见 docs/developer-guide/module-standard.md。
+apiVersion: esp-line2/v1
+kind: Module
+
+metadata:
+  id: central-database
+  name: 中心数据库模块
+  version: 1.0.0
+  description: 为全局模块提供共享的中心数据库连接、事务与命名空间键值存储
+  author: E-SP-Line2
+  license: MIT
+  icon: "🗄️"
+  tags:
+    - database
+    - core
+    - global
+
+spec:
+  # central = 中心组件，进程内单例、始终全局可用
+  type: central
+  # 中心组件默认作用域为 global；可省略，SDK 会自动补全
+  scope: global
+  # 默认作为全局模块对其它模块开放（central 省略时默认也是 true）
+  default_global: true
+  # 数值越大越先启动；中心数据库应早于依赖它的普通模块启动
+  priority: 100
+  entry: go:github.com/e-spl/e-sp-line2/example/central-database
+  provides:
+    - central-database
+  requires: []
+  capabilities:
+    - kv
+    - sql
+    - transaction
+
+  config_schema:
+    driver:
+      label: 数据库驱动
+      type: select
+      options:
+        - sqlite
+        - postgres
+      default: sqlite
+      help: 嵌入了宿主数据库连接时忽略此项（复用宿主连接）
+    dsn:
+      label: 连接串
+      type: text
+      default: data/central-database.db
+      placeholder: sqlite 文件路径或 PostgreSQL DSN
+      help: 独立运行时生效；SQLite 会自动启用 WAL 与 busy_timeout
