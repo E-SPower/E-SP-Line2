@@ -28,6 +28,16 @@ type Config struct {
 
 	// Adapter settings
 	Adapter AdapterConfig `mapstructure:"adapter"`
+
+	// Module settings (module.yaml standard / SDK)
+	Module ModuleConfig `mapstructure:"module"`
+}
+
+// ModuleConfig controls the module registry.
+type ModuleConfig struct {
+	// ModulesDir is the root directory scanned for <id>/module.yaml.
+	// Default: "example".
+	ModulesDir string `mapstructure:"modules_dir"`
 }
 
 // DatabaseConfig represents database configuration
@@ -162,6 +172,9 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("adapter.node_bin", "node")
 	v.SetDefault("adapter.adapters_dir", "adapters")
 	v.SetDefault("adapter.auto_restart", true)
+
+	// Module registry defaults
+	v.SetDefault("module.modules_dir", "example")
 }
 
 // GetDSN returns the database connection string

@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"fmt"
 
 	"github.com/e-spl/e-sp-line2/internal/adapters"
@@ -26,6 +27,9 @@ type Services struct {
 	// Adapter gateway (接入器) service
 	AdapterGateway *AdapterGatewayService
 
+	// Module registry (YAML module standard + SDK)
+	Modules *ModuleService
+
 	Repo  *repository.Repositories // exposed for stats / diagnostics
 	repos *repository.Repositories // alias for internal use
 }
@@ -42,6 +46,16 @@ func NewServices(cfg *config.Config) (*Services, error) {
 		Repo:  repos,
 		repos: repos,
 	}
+
+	// Initialize the module registry (module.yaml standard + SDK). The central
+	// database module is bound to the host connection and starts as a global
+	// module by default.
+	modules, err := NewModuleService(cfg, repos.DB)
+	if err != nil {
+		_ = repos.Close()
+		return nil, fmt.Errorf("failed to initialize modules: %w", err)
+	}
+	services.Modules = modules
 
 	// Initialize services
 	services.Auth = NewAuthService(cfg, repos.User, repos.SystemSetting)
@@ -213,6 +227,11 @@ func (s *Services) reconcileInitializing() {
 
 // Close closes all service resources
 func (s *Services) Close() error {
+	// Stop started modules first (the central database shares the host DB, so
+	// stopping it does not close the connection).
+	if s.Modules != nil {
+		_ = s.Modules.Close(context.Background())
+	}
 	// Stop all managed Python adapter processes.
 	if s.Runner != nil {
 		s.Runner.StopAll()
